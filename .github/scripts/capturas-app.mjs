@@ -38,7 +38,7 @@ async function login(email) {
 }
 
 async function sesion(browser, email) {
-  const contexto = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'es-PE' })
+  const contexto = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'es-PE', timezoneId: 'America/Lima' })
   if (email) {
     const datos = await login(email)
     await contexto.addInitScript(([token, usuario]) => {
@@ -51,17 +51,18 @@ async function sesion(browser, email) {
 }
 
 async function captura({ pagina, email }, nombre, titulo, opciones = {}) {
-  await pagina.evaluate(([texto]) => {
+  // En capturas de pagina completa la franja va al final del documento (no fija), para no tapar el contenido
+  await pagina.evaluate(([texto, fija]) => {
     document.getElementById('franja-evidencia')?.remove()
     const f = document.createElement('div')
     f.id = 'franja-evidencia'
     f.textContent = texto
     Object.assign(f.style, {
-      position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 2147483647, padding: '6px 12px',
+      position: fija ? 'fixed' : 'static', left: 0, right: 0, bottom: 0, zIndex: 2147483647, padding: '6px 12px',
       background: 'rgba(20,20,20,.88)', color: '#fff', font: '13px/1.4 monospace',
     })
     document.body.appendChild(f)
-  }, [`${titulo} · ${ahoraLima()} (Lima) · commit ${COMMIT} · ${email ?? 'sin sesion'} · ${await pagina.title()}`])
+  }, [`${titulo} · ${ahoraLima()} (Lima) · commit ${COMMIT} · ${email ?? 'sin sesion'} · ${await pagina.title()}`, !opciones.fullPage])
   await pagina.waitForTimeout(300)
   await pagina.screenshot({ path: `${SALIDA}/${nombre}.png`, ...opciones })
   resumen.push(`${nombre}.png  ${titulo}`)
@@ -73,7 +74,7 @@ async function capturaTexto(browser, nombre, titulo, texto) {
   const s = await sesion(browser, null)
   const html = `<!doctype html><meta charset="utf-8"><title>${titulo}</title>
     <body style="margin:0;background:#0d1117;color:#e6edf3">
-    <pre style="font:14px/1.45 monospace;padding:20px 20px 48px;white-space:pre-wrap">${texto
+    <pre style="font:14px/1.45 monospace;padding:20px;margin:0;white-space:pre-wrap">${texto
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre></body>`
   await s.pagina.setContent(html)
   await s.pagina.setViewportSize({ width: 1200, height: 200 })
