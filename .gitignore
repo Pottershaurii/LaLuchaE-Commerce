@@ -32,7 +32,10 @@ frontend-react/node_modules/
 .env.*
 !.env.example
 
-# Respaldos y evidencias generados en local (Sesion 32)
+# Token del webhook de alertas (Sesion 30) y evidencias generadas en local
+monitoring/secretos/
+evidencias/
+
+# Respaldos generados en local (Sesion 32)
 respaldos/
 restaurado/
-evidencias/
