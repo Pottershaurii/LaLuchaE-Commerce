@@ -287,13 +287,14 @@ public class SolicitudService {
 
         switch (nuevo) {
             case Solicitud.APROBADA, Solicitud.RECHAZADA -> {
+                // Primero el permiso (403) y despues el estado (409): quien no puede decidir no conoce el estado
+                exigir(esAdmin(actor), new AccionNoPermitidaException("Solo un administrador aprueba o rechaza."));
+                exigir(!actor.getId().equals(s.getSolicitante().getId()), new AccionNoPermitidaException(
+                        "Segregacion de funciones: no puedes aprobar ni rechazar tu propia solicitud."));
                 exigir(s.getTipo().isRequiereAprobacion(), new TransicionNoValidaException(
                         "Las solicitudes " + s.getTipo().getCodigo() + " no necesitan aprobacion."));
                 exigir(Solicitud.VALIDADA.equals(anterior), new TransicionNoValidaException(
                         "Solo se aprueba o rechaza una solicitud VALIDADA (esta en " + anterior + ")."));
-                exigir(esAdmin(actor), new AccionNoPermitidaException("Solo un administrador aprueba o rechaza."));
-                exigir(!actor.getId().equals(s.getSolicitante().getId()), new AccionNoPermitidaException(
-                        "Segregacion de funciones: no puedes aprobar ni rechazar tu propia solicitud."));
                 if (Solicitud.RECHAZADA.equals(nuevo)) {
                     exigir(comentario != null, new IllegalArgumentException("Explica el motivo del rechazo."));
                     s.setRespuesta(comentario);
