@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import '../styles/login.css'
-import logo from '../assets/images/logo.png'
+import logo from '../assets/images/logo.webp'
 
 function Login({ onClose, onRegister }) {
   const { login } = useAuth()
