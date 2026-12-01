@@ -222,6 +222,8 @@ async function main() {
 
   const admin = await sesion(browser, USUARIOS.admin)
   await admin.pagina.goto(`${WEB}/admin`, { waitUntil: 'networkidle' })
+  await admin.pagina.getByRole('button', { name: 'Solicitudes' }).waitFor({ timeout: 15000 })
+  await captura(admin, '09a-admin-productos', 'Integracion de capas - panel ADMIN con productos leidos del API y la BD')
   await admin.pagina.getByRole('button', { name: 'Solicitudes' }).click()
   const filaAdmin = admin.pagina.locator('tr', { hasText: codigoAcc })
   await filaAdmin.waitFor()
