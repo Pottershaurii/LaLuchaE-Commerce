@@ -10,7 +10,7 @@ import {
   LuShoppingBag
 } from 'react-icons/lu'
 
-import logo from '../../../assets/images/logo.png'
+import logo from '../../../assets/images/logo.webp'
 
 function Navbar({ onOpenAuth }) {
   return (
@@ -86,6 +86,12 @@ function Navbar({ onOpenAuth }) {
               className="navbar-link"
             >
               Contacto
+            </Nav.Link>
+            <Nav.Link
+              href="#ayuda"
+              className="navbar-link"
+            >
+              Ayuda
             </Nav.Link>
             <Nav.Link
               href="#soporte"
