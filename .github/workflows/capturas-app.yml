@@ -1,0 +1,172 @@
+name: Evidencias de la aplicacion
+
+# Levanta la aplicacion completa (PostgreSQL + API Spring Boot + tienda con server.mjs)
+# y toma con Playwright las capturas del informe final:
+#   - Mejora 2 del APF3: titulo de la pestana, imagenes WebP y compresion (antes vs. despues)
+#   - Mejora 3 del APF3: gestion de solicitudes de punta a punta, con segregacion de funciones
+# Las capturas quedan como artefacto descargable "evidencias-app".
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend-react/**'
+      - 'lalucha-backend/**'
+      - 'database/**'
+      - '.github/scripts/capturas-app.mjs'
+      - '.github/workflows/capturas-app.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: capturas-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  capturas:
+    name: Capturas de la aplicacion (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lalucha
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Valores solo para este entorno efimero (no son credenciales reales)
+    env:
+      PGPASSWORD: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/lalucha?currentSchema=lalucha
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      MAIL_USERNAME: ci@example.com
+      MAIL_PASSWORD: no-usado-en-ci
+      JWT_SECRET: clave-efimera-solo-para-capturas-no-se-usa-en-produccion
+      CLAVE_DEMO: Password123!
+      WEB_URL: http://localhost:5173
+      API_URL: http://localhost:8080/api
+      PROD_URL: https://lalucha-web-h5ang6bjavc0bjdg.chilecentral-01.azurewebsites.net
+      SALIDA: ${{ github.workspace }}/evidencias-app
+
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v4
+
+      - name: Crear schema, datos semilla y un colaborador nuevo
+        run: |
+          psql -h localhost -U postgres -d lalucha -v ON_ERROR_STOP=1 -f database/schema.sql
+          psql -h localhost -U postgres -d lalucha -v ON_ERROR_STOP=1 -f database/seed.sql
+          psql -h localhost -U postgres -d lalucha -v ON_ERROR_STOP=1 -c "
+            INSERT INTO lalucha.usuarios (rol_id, email, password_hash, nombres, apellidos, email_verificado, activo)
+            SELECT id, 'nuevo.colaborador@example.org', u.password_hash, 'Nuevo', 'Colaborador', TRUE, TRUE
+            FROM lalucha.roles, (SELECT password_hash FROM lalucha.usuarios WHERE email = 'juan.perez@example.com') u
+            WHERE codigo = 'CLIENTE';"
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Empaquetar y levantar el API
+        working-directory: lalucha-backend
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -q -DskipTests package
+          JAR=$(ls target/*.jar | grep -v original | head -1)
+          nohup java -jar "$JAR" > ../api.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/api/health > /dev/null && { echo "API listo en $((i*2)) s"; exit 0; }
+            sleep 2
+          done
+          tail -50 ../api.log; exit 1
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build de la tienda y servidor de produccion (server.mjs)
+        working-directory: frontend-react
+        env:
+          VITE_API_URL: http://localhost:8080/api
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          # Se sirve dist/ tal como se desplegaria en Azure: node server.mjs dentro de la carpeta
+          (cd dist && PORT=5173 nohup node server.mjs > ../../web.log 2>&1 &)
+          for i in $(seq 1 15); do curl -sf http://localhost:5173/ > /dev/null && exit 0; sleep 1; done
+          cat ../web.log; exit 1
+
+      - name: Compresion medida con curl (tienda y API)
+        run: |
+          mkdir -p "$SALIDA"
+          {
+            echo "$ curl -sI http://localhost:5173/   (tienda servida con server.mjs)"
+            curl -sI -H 'Accept-Encoding: gzip, br' http://localhost:5173/ | tr -d '\r'
+            JS=$(ls frontend-react/dist/assets/*.js | head -1 | xargs basename)
+            CSS=$(ls frontend-react/dist/assets/*.css | head -1 | xargs basename)
+            for f in "assets/$JS" "assets/$CSS"; do
+              echo "$ curl -sI -H 'Accept-Encoding: gzip, br' http://localhost:5173/$f"
+              curl -sI -H 'Accept-Encoding: gzip, br' "http://localhost:5173/$f" | tr -d '\r' | grep -iE '^(HTTP|content-(type|encoding|length)|cache-control|vary)'
+              for enc in identity gzip br; do
+                printf '  %-9s -> %s bytes\n' "$enc" "$(curl -s -H "Accept-Encoding: $enc" "http://localhost:5173/$f" | wc -c)"
+              done
+            done
+            echo "$ curl -sI -H 'Accept-Encoding: gzip' http://localhost:8080/api/productos   (API Spring Boot)"
+            curl -s -D - -o /dev/null -H 'Accept-Encoding: gzip' http://localhost:8080/api/productos | tr -d '\r' | grep -iE '^(HTTP|content-(type|encoding|length)|vary)'
+            printf '  %-9s -> %s bytes\n' identity "$(curl -s http://localhost:8080/api/productos | wc -c)"
+            printf '  %-9s -> %s bytes\n' gzip "$(curl -s -H 'Accept-Encoding: gzip' http://localhost:8080/api/productos | wc -c)"
+          } | tee "$SALIDA/compresion-curl.txt"
+          {
+            echo "## Compresion (mejora 2 del APF3)"
+            echo '```'
+            cat "$SALIDA/compresion-curl.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Capturas con Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+          cp "$GITHUB_WORKSPACE/.github/scripts/capturas-app.mjs" .
+          node capturas-app.mjs
+
+      - name: Resumen de evidencias
+        if: always()
+        run: |
+          {
+            echo "## Evidencias generadas"
+            echo '```'
+            cat "$SALIDA/indice.txt" 2>/dev/null || echo "No se completaron las capturas (ver logs)."
+            echo '```'
+            if [ -f "$SALIDA/02-red-antes-despues.txt" ]; then
+              echo "### Peso de la portada"
+              echo '```'
+              cat "$SALIDA/02-red-antes-despues.txt"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          cp api.log web.log "$SALIDA/" 2>/dev/null || true
+
+      - name: Guardar evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-app
+          path: evidencias-app/
+          if-no-files-found: warn

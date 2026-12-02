@@ -18,8 +18,9 @@ import RegisterForm from './components/Auth/RegisterForm.jsx'
 import EmailVerificationNotice from './components/Auth/EmailVerificationNotice.jsx'
 import Catalogo from './pages/Catalogo.jsx'
 import Incidentes from './pages/Incidentes.jsx'
+import Solicitudes from './pages/Solicitudes.jsx'
 
-import heroImg from './assets/images/hero-sanguche.jpg'
+import heroImg from './assets/images/hero-sanguche.webp'
 
 // Lee el rol del JWT guardado (viene en base64url) y descarta sesiones vencidas.
 // Va fuera del componente: Date.now() no puede llamarse durante el render (react-hooks/purity).
@@ -265,6 +266,12 @@ function App() {
 
             <section id="catalogo">
               <Catalogo />
+            </section>
+
+            {/* ================= CENTRO DE AYUDA: SOLICITUDES ================= */}
+
+            <section id="ayuda">
+              <Solicitudes onLogin={handleOpenAuth} />
             </section>
 
             {/* ================= SOPORTE: INCIDENTES ================= */}

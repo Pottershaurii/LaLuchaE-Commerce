@@ -4,7 +4,7 @@ import { registerClient } from '../../services/authService'
 
 import '../../styles/register.css'
 
-import logo from '../../assets/images/logo.png'
+import logo from '../../assets/images/logo.webp'
 
 function RegisterForm({ onSuccess, onClose, onLogin }) {
   const [formData, setFormData] = useState({

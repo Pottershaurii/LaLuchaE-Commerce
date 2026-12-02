@@ -164,3 +164,17 @@ COMMIT;
 -- SELECT u.email, r.codigo AS rol FROM lalucha.usuarios u JOIN lalucha.roles r ON r.id = u.rol_id;
 -- SELECT c.nombre AS categoria, p.nombre, p.precio FROM lalucha.productos p JOIN lalucha.categorias c ON c.id = p.categoria_id ORDER BY c.orden, p.nombre;
 -- SELECT nombre, stock_actual, stock_minimo FROM lalucha.insumos;
+
+-- Personal demo para la gestión de solicitudes (solo entornos locales y de CI):
+-- un agente de atención (STAFF) y un segundo administrador (soporte TI), para
+-- probar la segregación de funciones: quien aprueba no puede ejecutar.
+INSERT INTO lalucha.usuarios (rol_id, email, password_hash, nombres, apellidos, telefono, email_verificado, activo)
+VALUES
+    ((SELECT id FROM lalucha.roles WHERE codigo = 'STAFF'),
+     'lucia.staff@example.net',
+     '$2a$10$rWHVyXuEfnwt/OWo1Jj3ieWwajx7WL/r.2u11uoyRw3dN05K74knG',
+     'Lucía', 'Ramos', '999000003', TRUE, TRUE),
+    ((SELECT id FROM lalucha.roles WHERE codigo = 'ADMIN'),
+     'soporte.ti@example.net',
+     '$2a$10$rWHVyXuEfnwt/OWo1Jj3ieWwajx7WL/r.2u11uoyRw3dN05K74knG',
+     'Soporte', 'TI', '999000004', TRUE, TRUE);

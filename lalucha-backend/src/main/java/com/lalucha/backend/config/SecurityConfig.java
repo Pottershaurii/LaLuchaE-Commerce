@@ -84,6 +84,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/incidentes/alertas").permitAll()
                 
                 // Rutas por rol
+                // Solicitudes de servicio (Semana 10): cualquier usuario registra y sigue las suyas;
+                // el personal las atiende desde la bandeja (van antes de las reglas generales)
+                .requestMatchers("/api/cliente/solicitudes", "/api/cliente/solicitudes/**")
+                        .hasAnyRole("CLIENTE", "STAFF", "ADMIN")
+                .requestMatchers("/api/admin/solicitudes", "/api/admin/solicitudes/**")
+                        .hasAnyRole("STAFF", "ADMIN")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/cliente/**").hasAnyRole("CLIENTE", "ADMIN")
                 .requestMatchers("/api/checkout/**").hasAnyRole("CLIENTE", "ADMIN")

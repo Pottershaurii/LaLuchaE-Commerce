@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react'
 
+const API = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api').replace(/\/$/, '')
+
 function Categorias() {
   const [categorias, setCategorias] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    fetch('http://localhost:8080/api/categorias')
+    fetch(`${API}/categorias`)
       .then(res => {
         if (!res.ok) throw new Error('No se pudo cargar')
         return res.json()
       })
       .then(data => {
-        setCategorias(data)
+        setCategorias(Array.isArray(data) ? data : [])
         setCargando(false)
       })
       .catch(() => {

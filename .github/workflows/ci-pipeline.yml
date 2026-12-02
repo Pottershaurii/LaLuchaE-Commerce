@@ -193,6 +193,31 @@ jobs:
       - name: Build automatico (produccion)
         run: npm run build
 
+      - name: Prueba de compresion, titulo e imagenes (mejora 2 del APF3)
+        run: |
+          (cd dist && PORT=4173 nohup node server.mjs > /tmp/web.log 2>&1 &)
+          for i in $(seq 1 15); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
+          JS=$(ls dist/assets/*.js | head -1 | xargs basename)
+          ENC=$(curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' "http://localhost:4173/assets/$JS" \
+                | tr -d '\r' | awk -F': ' 'tolower($1)=="content-encoding" {print $2}')
+          ORIGINAL=$(curl -s "http://localhost:4173/assets/$JS" | wc -c)
+          GZIP=$(curl -s -H 'Accept-Encoding: gzip' "http://localhost:4173/assets/$JS" | wc -c)
+          TITULO=$(sed -n 's:.*<title>\(.*\)</title>.*:\1:p' dist/index.html)
+          SIN_WEBP=$(find dist -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.jfif' -o -iname '*.png' \) \
+                     ! -name 'favicon.png' ! -name 'apple-touch-icon.png' | wc -l)
+          {
+            echo "## Frontend: compresion y optimizacion"
+            echo "| Control | Resultado |"
+            echo "|---|---|"
+            echo "| Titulo de la pestana | ${TITULO//|/\\|} |"
+            echo "| Content-Encoding del bundle JS | ${ENC:-ninguno} |"
+            echo "| Bundle JS sin comprimir / con gzip | $ORIGINAL B / $GZIP B |"
+            echo "| Imagenes JPG/PNG/JFIF en el build (fuera del favicon) | $SIN_WEBP |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$ENC" = "gzip" ] || { echo "::error::server.mjs no entrega el bundle con gzip"; exit 1; }
+          [ "$TITULO" != "frontend-react" ] || { echo "::error::La pestana sigue diciendo frontend-react"; exit 1; }
+          [ "$SIN_WEBP" -eq 0 ] || { echo "::error::Quedan imagenes sin convertir a WebP"; exit 1; }
+
       - name: Resumen del build
         if: success()
         run: |

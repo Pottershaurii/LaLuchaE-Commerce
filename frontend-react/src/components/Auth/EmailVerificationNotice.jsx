@@ -6,7 +6,7 @@ import {
 } from 'react-icons/lu'
 
 import { verifyEmailToken } from '../../services/authService'
-import logo from '../../assets/images/logo.png'
+import logo from '../../assets/images/logo.webp'
 
 function EmailVerificationNotice({
   email,

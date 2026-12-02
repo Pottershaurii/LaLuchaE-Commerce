@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Categorias from './Categorias.jsx'
 import ProductosAdmin from './ProductosAdmin.jsx'
+import BandejaSolicitudes from '../components/Solicitudes/BandejaSolicitudes.jsx'
 
 function AdminLayout() {
   const [seccion, setSeccion] = useState('productos')
@@ -43,11 +44,13 @@ function AdminLayout() {
         <nav>
           {boton('productos', 'Productos')}
           {boton('categorias', 'Categorías')}
+          {boton('solicitudes', 'Solicitudes')}
         </nav>
       </aside>
       <main style={{ flex: 1, padding: '2rem', background: '#faf8f5' }}>
         {seccion === 'productos' && <ProductosAdmin />}
         {seccion === 'categorias' && <Categorias />}
+        {seccion === 'solicitudes' && <BandejaSolicitudes />}
       </main>
     </div>
   )
