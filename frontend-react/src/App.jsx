@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Button, Col, Container, Row } from 'react-bootstrap'
+import { useEffect, useState } from 'react'
+import { Button, Col, Container, Row, Toast, ToastContainer } from 'react-bootstrap'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import AdminLayout from './pages/AdminLayout.jsx'
 
@@ -24,8 +24,8 @@ import Contacto from './components/Secciones/Contacto.jsx'
 import { useProductos } from './hooks/useProductos.js'
 import Incidentes from './pages/Incidentes.jsx'
 import Solicitudes from './pages/Solicitudes.jsx'
-
-import heroImg from './assets/images/hero-sanguche.webp'
+import HeroCarrusel from './components/Hero/HeroCarrusel.jsx'
+import { useAuth } from './context/AuthContext.jsx'
 
 // Accesos rápidos de la franja "Categorías"; los códigos son los de la tabla categorias
 const CATEGORIAS_RAPIDAS = [
@@ -36,25 +36,33 @@ const CATEGORIAS_RAPIDAS = [
   { codigo: 'POSTRES', nombre: 'Postres', Icono: LuIceCreamCone }
 ]
 
-// Lee el rol del JWT guardado (viene en base64url) y descarta sesiones vencidas.
-// Va fuera del componente: Date.now() no puede llamarse durante el render (react-hooks/purity).
-function esSesionAdmin() {
-  const token = localStorage.getItem('token')
-  if (!token) return false
-  try {
-    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-    const payload = JSON.parse(atob(base64))
-    if (payload.exp && payload.exp * 1000 < Date.now()) return false
-    const rol = payload.rol || payload.role
-    return rol === 'ADMIN' || rol === 'ROLE_ADMIN'
-  } catch {
-    return false
-  }
+// El panel solo se abre con una sesión de administrador (el rol viene del token)
+function RutaAdmin({ children }) {
+  const { isAuthenticated, rol } = useAuth()
+  if (!isAuthenticated || rol !== 'ADMIN') return <Navigate to="/" replace />
+  return children
 }
 
-function RutaAdmin({ children }) {
-  if (!esSesionAdmin()) return <Navigate to="/" replace />
-  return children
+// Las secciones informativas aparecen con un desvanecido suave al llegar a ellas con el scroll.
+// La carta, el Centro de ayuda y Soporte quedan fuera: se ven siempre de inmediato.
+function useAparecerAlDesplazar() {
+  useEffect(() => {
+    const secciones = document.querySelectorAll('#promociones, #nosotros, #contacto')
+    if (!('IntersectionObserver' in window)) return undefined
+    const observador = new IntersectionObserver((entradas) => {
+      entradas.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-visible')
+          observador.unobserve(e.target)
+        }
+      })
+    }, { threshold: 0.08 })
+    secciones.forEach((s) => {
+      s.classList.add('aparecer')
+      observador.observe(s)
+    })
+    return () => observador.disconnect()
+  }, [])
 }
 
 function App() {
@@ -62,6 +70,8 @@ function App() {
   const [registeredEmail, setRegisteredEmail] = useState('')
   const [categoria, setCategoria] = useState('TODOS')
   const { productos, cargando, error } = useProductos()
+  const { avisoSesion, cerrarAviso } = useAuth()
+  useAparecerAlDesplazar()
 
   // Desde la franja de categorías: filtra la carta y baja hasta ella
   const elegirCategoria = (codigo) => {
@@ -179,35 +189,7 @@ function App() {
                   </Col>
 
                   <Col xs={12} lg={6}>
-                    <div className="hero-image-container">
-                      <img
-                        src={heroImg}
-                        alt="Sánguche criollo La Lucha"
-                        className="hero-image"
-                      />
-
-                      <button
-                        type="button"
-                        className="hero-arrow hero-arrow-left"
-                        aria-label="Imagen anterior"
-                      >
-                        ‹
-                      </button>
-
-                      <button
-                        type="button"
-                        className="hero-arrow hero-arrow-right"
-                        aria-label="Imagen siguiente"
-                      >
-                        ›
-                      </button>
-                    </div>
-
-                    <div className="hero-dots">
-                      <span className="hero-dot active"></span>
-                      <span className="hero-dot"></span>
-                      <span className="hero-dot"></span>
-                    </div>
+                    <HeroCarrusel />
                   </Col>
                 </Row>
               </Container>
@@ -296,6 +278,22 @@ function App() {
           {/* ================= CARRITO ================= */}
 
           <Carrito onLogin={handleOpenAuth} />
+
+          {/* ================= AVISO DE SESIÓN VENCIDA ================= */}
+
+          <ToastContainer position="top-center" containerPosition="fixed" className="p-3 aviso-sesion">
+            <Toast show={Boolean(avisoSesion)} onClose={cerrarAviso} delay={8000} autohide>
+              <Toast.Header>
+                <strong className="me-auto">Sesión</strong>
+              </Toast.Header>
+              <Toast.Body>
+                {avisoSesion}{' '}
+                <button type="button" className="aviso-sesion-ingresar" onClick={() => { cerrarAviso(); handleOpenAuth() }}>
+                  Ingresar
+                </button>
+              </Toast.Body>
+            </Toast>
+          </ToastContainer>
 
           {/* ================= LOGIN ================= */}
 
