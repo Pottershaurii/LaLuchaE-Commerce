@@ -17,10 +17,24 @@ import Login from './pages/Login.jsx'
 import RegisterForm from './components/Auth/RegisterForm.jsx'
 import EmailVerificationNotice from './components/Auth/EmailVerificationNotice.jsx'
 import Catalogo from './pages/Catalogo.jsx'
+import Carrito from './components/Carrito/Carrito.jsx'
+import Promociones from './components/Secciones/Promociones.jsx'
+import Nosotros from './components/Secciones/Nosotros.jsx'
+import Contacto from './components/Secciones/Contacto.jsx'
+import { useProductos } from './hooks/useProductos.js'
 import Incidentes from './pages/Incidentes.jsx'
 import Solicitudes from './pages/Solicitudes.jsx'
 
 import heroImg from './assets/images/hero-sanguche.webp'
+
+// Accesos rápidos de la franja "Categorías"; los códigos son los de la tabla categorias
+const CATEGORIAS_RAPIDAS = [
+  { codigo: 'SANGUCHES', nombre: 'Sánguches', Icono: LuSandwich },
+  { codigo: 'COMBOS', nombre: 'Combos', Icono: LuUtensils },
+  { codigo: 'BEBIDAS', nombre: 'Bebidas', Icono: LuCupSoda },
+  { codigo: 'EXTRAS', nombre: 'Extras', Icono: PiDrop },
+  { codigo: 'POSTRES', nombre: 'Postres', Icono: LuIceCreamCone }
+]
 
 // Lee el rol del JWT guardado (viene en base64url) y descarta sesiones vencidas.
 // Va fuera del componente: Date.now() no puede llamarse durante el render (react-hooks/purity).
@@ -46,6 +60,14 @@ function RutaAdmin({ children }) {
 function App() {
   const [authView, setAuthView] = useState(null)
   const [registeredEmail, setRegisteredEmail] = useState('')
+  const [categoria, setCategoria] = useState('TODOS')
+  const { productos, cargando, error } = useProductos()
+
+  // Desde la franja de categorías: filtra la carta y baja hasta ella
+  const elegirCategoria = (codigo) => {
+    setCategoria(codigo)
+    document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })
+  }
 
   // =========================
   // ABRIR LOGIN
@@ -198,66 +220,27 @@ function App() {
                 <div className="categorias-header">
                   <h2>Categorías</h2>
 
-                  <a href="#catalogo">
+                  <button type="button" className="categorias-ver-todas" onClick={() => elegirCategoria('TODOS')}>
                     Ver todas
-                  </a>
+                  </button>
                 </div>
 
                 <div className="categorias-list">
-                  <a
-                    href="#catalogo"
-                    className="categoria-item active"
-                  >
-                    <div className="categoria-icon">
-                      <LuSandwich />
-                    </div>
+                  {CATEGORIAS_RAPIDAS.map(({ codigo, nombre, Icono }) => (
+                    <button
+                      key={codigo}
+                      type="button"
+                      className={`categoria-item ${categoria === codigo ? 'active' : ''}`}
+                      aria-pressed={categoria === codigo}
+                      onClick={() => elegirCategoria(codigo)}
+                    >
+                      <div className="categoria-icon">
+                        <Icono />
+                      </div>
 
-                    <span>Sánguches</span>
-                  </a>
-
-                  <a
-                    href="#catalogo"
-                    className="categoria-item"
-                  >
-                    <div className="categoria-icon">
-                      <LuUtensils />
-                    </div>
-
-                    <span>Combos</span>
-                  </a>
-
-                  <a
-                    href="#catalogo"
-                    className="categoria-item"
-                  >
-                    <div className="categoria-icon">
-                      <LuCupSoda />
-                    </div>
-
-                    <span>Bebidas</span>
-                  </a>
-
-                  <a
-                    href="#catalogo"
-                    className="categoria-item"
-                  >
-                    <div className="categoria-icon">
-                      <PiDrop />
-                    </div>
-
-                    <span>Extras</span>
-                  </a>
-
-                  <a
-                    href="#catalogo"
-                    className="categoria-item"
-                  >
-                    <div className="categoria-icon">
-                      <LuIceCreamCone />
-                    </div>
-
-                    <span>Postres</span>
-                  </a>
+                      <span>{nombre}</span>
+                    </button>
+                  ))}
                 </div>
               </Container>
             </section>
@@ -265,7 +248,31 @@ function App() {
             {/* ================= CATÁLOGO ================= */}
 
             <section id="catalogo">
-              <Catalogo />
+              <Catalogo
+                productos={productos}
+                cargando={cargando}
+                error={error}
+                categoria={categoria}
+                onCategoria={setCategoria}
+              />
+            </section>
+
+            {/* ================= PROMOCIONES ================= */}
+
+            <section id="promociones">
+              <Promociones productos={productos} cargando={cargando} />
+            </section>
+
+            {/* ================= NOSOTROS ================= */}
+
+            <section id="nosotros">
+              <Nosotros />
+            </section>
+
+            {/* ================= CONTACTO ================= */}
+
+            <section id="contacto">
+              <Contacto />
             </section>
 
             {/* ================= CENTRO DE AYUDA: SOLICITUDES ================= */}
@@ -280,6 +287,15 @@ function App() {
               <Incidentes onLogin={handleOpenAuth} />
             </section>
           </main>
+
+          <footer className="tienda-footer">
+            <span>LA LUCHA SANGUCHERÍA CRIOLLA © 2026</span>
+            <span>Sánguches criollos preparados al momento</span>
+          </footer>
+
+          {/* ================= CARRITO ================= */}
+
+          <Carrito onLogin={handleOpenAuth} />
 
           {/* ================= LOGIN ================= */}
 
