@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-// Misma base que services/api.js: VITE_API_URL ya incluye /api (ver .env.example)
+// Misma base que services/api.js: VITE_API_URL es solo el host; cada ruta agrega /api (ver .env.example)
 const API = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '')
 
 const inputStyle = {
