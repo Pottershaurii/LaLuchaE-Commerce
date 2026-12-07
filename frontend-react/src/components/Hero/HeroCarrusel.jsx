@@ -3,12 +3,14 @@ import { useEffect, useState } from 'react'
 import heroSanguche from '../../assets/images/hero-sanguche.webp'
 import chicharron from '../../assets/images/chicharron.webp'
 import asado from '../../assets/images/asado.webp'
+import lechon from '../../assets/images/lechon.webp'
 
 // Fotos del carrusel de la portada; "posicion" ajusta el encuadre de cada foto
 const DIAPOSITIVAS = [
   { src: heroSanguche, alt: 'Sánguche criollo La Lucha', titulo: 'Sánguche La Lucha', posicion: 'center 60%' },
   { src: chicharron, alt: 'Sánguche de chicharrón con sarza criolla', titulo: 'Chicharrón con camote', posicion: 'center 55%' },
-  { src: asado, alt: 'Sánguche de asado de res al jugo', titulo: 'Asado de res al jugo', posicion: 'center 70%' }
+  { src: asado, alt: 'Sánguche de asado de res', titulo: 'Asado de res al jugo', posicion: 'center 55%' },
+  { src: lechon, alt: 'Sánguche de lechón', titulo: 'Lechón al horno', posicion: 'center 50%' }
 ]
 
 const INTERVALO_MS = 5000

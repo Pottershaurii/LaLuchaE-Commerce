@@ -49,7 +49,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const alVencer = () => {
       setUser(null)
-      setAvisoSesion('Tu sesión venció. Vuelve a ingresar para continuar.')
+      setAvisoSesion('Tu sesión ya no es válida. Vuelve a ingresar para continuar.')
     }
     window.addEventListener(EVENTO_SESION_VENCIDA, alVencer)
     return () => window.removeEventListener(EVENTO_SESION_VENCIDA, alVencer)
