@@ -1,10 +1,19 @@
 import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
 import Categorias from './Categorias.jsx'
 import ProductosAdmin from './ProductosAdmin.jsx'
 import BandejaSolicitudes from '../components/Solicitudes/BandejaSolicitudes.jsx'
 
 function AdminLayout() {
   const [seccion, setSeccion] = useState('productos')
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const salir = () => {
+    logout()
+    navigate('/')
+  }
 
   const boton = (id, texto) => (
     <button
@@ -46,6 +55,21 @@ function AdminLayout() {
           {boton('categorias', 'Categorías')}
           {boton('solicitudes', 'Solicitudes')}
         </nav>
+        <div style={{ marginTop: 'auto', paddingTop: '1.5rem', borderTop: '1px solid #333', fontSize: '0.85rem' }}>
+          <div style={{ color: '#ccc', marginBottom: '0.75rem', paddingLeft: '0.5rem', wordBreak: 'break-all' }}>
+            {user?.nombre || user?.email}
+          </div>
+          <Link to="/" style={{ display: 'block', color: '#e8b04e', padding: '0.5rem', textDecoration: 'none' }}>
+            ← Volver a la tienda
+          </Link>
+          <button
+            type="button"
+            onClick={salir}
+            style={{ background: 'transparent', border: 'none', color: '#ccc', padding: '0.5rem', cursor: 'pointer' }}
+          >
+            Cerrar sesión
+          </button>
+        </div>
       </aside>
       <main style={{ flex: 1, padding: '2rem', background: '#faf8f5' }}>
         {seccion === 'productos' && <ProductosAdmin />}
