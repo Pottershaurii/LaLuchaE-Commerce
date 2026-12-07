@@ -75,6 +75,11 @@ public class SecurityConfig {
                 // Rutas publicas
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/health").permitAll()
+                // Pagina de error de Spring Boot: cuando un endpoint protegido falla (500, p. ej. una
+                // tabla que falta en la BD), Spring reenvia a /error en un despacho ERROR donde el
+                // filtro JWT no corre. Si /error exige sesion, el cliente recibe un 401 falso
+                // ("Debes iniciar sesion") y la tienda cierra la sesion. Con esto llega el error real.
+                .requestMatchers("/error").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/categorias").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/productos").permitAll()
                 // Observabilidad (Sesion 30): Prometheus lee las metricas sin token
