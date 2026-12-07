@@ -25,6 +25,8 @@ import { useProductos } from './hooks/useProductos.js'
 import Incidentes from './pages/Incidentes.jsx'
 import Solicitudes from './pages/Solicitudes.jsx'
 import HeroCarrusel from './components/Hero/HeroCarrusel.jsx'
+import Checkout from './components/Checkout/Checkout.jsx'
+import MisPedidos from './components/Pedidos/MisPedidos.jsx'
 import { useAuth } from './context/AuthContext.jsx'
 
 // Accesos rápidos de la franja "Categorías"; los códigos son los de la tabla categorias
@@ -36,10 +38,10 @@ const CATEGORIAS_RAPIDAS = [
   { codigo: 'POSTRES', nombre: 'Postres', Icono: LuIceCreamCone }
 ]
 
-// El panel solo se abre con una sesión de administrador (el rol viene del token)
+// El panel se abre con una sesión de administrador o de personal de tienda (el rol viene del token)
 function RutaAdmin({ children }) {
   const { isAuthenticated, rol } = useAuth()
-  if (!isAuthenticated || rol !== 'ADMIN') return <Navigate to="/" replace />
+  if (!isAuthenticated || !['ADMIN', 'STAFF'].includes(rol)) return <Navigate to="/" replace />
   return children
 }
 
@@ -71,6 +73,8 @@ function App() {
   const [categoria, setCategoria] = useState('TODOS')
   const { productos, cargando, error } = useProductos()
   const { avisoSesion, cerrarAviso } = useAuth()
+  const [checkoutAbierto, setCheckoutAbierto] = useState(false)
+  const [pedidosAbierto, setPedidosAbierto] = useState(false)
   useAparecerAlDesplazar()
 
   // Desde la franja de categorías: filtra la carta y baja hasta ella
@@ -143,7 +147,7 @@ function App() {
         
           {/* ================= NAVBAR ================= */}
 
-          <Navbar onOpenAuth={handleOpenAuth} />
+          <Navbar onOpenAuth={handleOpenAuth} onMisPedidos={() => setPedidosAbierto(true)} />
 
           <main>
             {/* ================= HERO ================= */}
@@ -277,7 +281,18 @@ function App() {
 
           {/* ================= CARRITO ================= */}
 
-          <Carrito onLogin={handleOpenAuth} />
+          <Carrito onLogin={handleOpenAuth} onCheckout={() => setCheckoutAbierto(true)} />
+
+          {/* ================= CHECKOUT Y SEGUIMIENTO ================= */}
+
+          {checkoutAbierto && (
+            <Checkout
+              onClose={() => setCheckoutAbierto(false)}
+              onVerPedidos={() => { setCheckoutAbierto(false); setPedidosAbierto(true) }}
+            />
+          )}
+
+          {pedidosAbierto && <MisPedidos onClose={() => setPedidosAbierto(false)} />}
 
           {/* ================= AVISO DE SESIÓN VENCIDA ================= */}
 

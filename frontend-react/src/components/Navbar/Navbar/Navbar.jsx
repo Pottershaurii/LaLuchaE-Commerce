@@ -37,7 +37,7 @@ function irABuscador() {
   setTimeout(() => document.getElementById('buscar-producto')?.focus(), 400)
 }
 
-function Navbar({ onOpenAuth }) {
+function Navbar({ onOpenAuth, onMisPedidos }) {
   const { isAuthenticated, user, rol, logout } = useAuth()
   const { cantidadTotal, abrir } = useCart()
 
@@ -87,7 +87,7 @@ function Navbar({ onOpenAuth }) {
             <Nav.Link href="#contacto" className="navbar-link">Contacto</Nav.Link>
             <Nav.Link href="#ayuda" className="navbar-link">Ayuda</Nav.Link>
             <Nav.Link href="#soporte" className="navbar-link">Soporte</Nav.Link>
-            {rol === 'ADMIN' && (
+            {(rol === 'ADMIN' || rol === 'STAFF') && (
               <Nav.Link as={Link} to="/admin" className="navbar-link navbar-link-admin">
                 <LuLayoutDashboard /> Panel
               </Nav.Link>
@@ -129,9 +129,15 @@ function Navbar({ onOpenAuth }) {
 
                   <Dropdown.Divider />
 
-                  {rol === 'ADMIN' && (
+                  {(rol === 'ADMIN' || rol === 'STAFF') && (
                     <Dropdown.Item as={Link} to="/admin">
-                      <LuLayoutDashboard /> Panel de administración
+                      <LuLayoutDashboard /> {rol === 'ADMIN' ? 'Panel de administración' : 'Pedidos de la tienda'}
+                    </Dropdown.Item>
+                  )}
+
+                  {rol !== 'STAFF' && (
+                    <Dropdown.Item as="button" type="button" onClick={onMisPedidos}>
+                      <LuShoppingBag /> Mis pedidos
                     </Dropdown.Item>
                   )}
 

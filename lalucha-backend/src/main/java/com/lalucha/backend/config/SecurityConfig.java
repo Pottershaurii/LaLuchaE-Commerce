@@ -27,7 +27,7 @@ import java.io.IOException;
  * OWASP A01 - Broken Access Control.
  * - Sesion sin estado: cada peticion se autentica con el JWT del login.
  * - Denegar por defecto: todo lo que no es publico exige token valido.
- * - Reglas por rol: /api/admin/** solo ADMIN; /api/cliente/** y /api/checkout/** CLIENTE o ADMIN.
+ * - Reglas por rol: /api/admin/** solo ADMIN (pedidos y solicitudes tambien STAFF); /api/cliente/** y /api/checkout/** CLIENTE o ADMIN.
  * - Incidentes: reportar requiere sesion; cambiar estado o reasignar, STAFF o ADMIN.
  * - Observabilidad: /actuator/health y /actuator/prometheus son publicos (solo lectura);
  *   el webhook /api/incidentes/alertas se valida con el token de Alertmanager.
@@ -89,6 +89,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/cliente/solicitudes", "/api/cliente/solicitudes/**")
                         .hasAnyRole("CLIENTE", "STAFF", "ADMIN")
                 .requestMatchers("/api/admin/solicitudes", "/api/admin/solicitudes/**")
+                        .hasAnyRole("STAFF", "ADMIN")
+                // Pedidos en tienda (HU-08): el personal de cada sede los prepara y entrega
+                .requestMatchers("/api/admin/pedidos", "/api/admin/pedidos/**")
                         .hasAnyRole("STAFF", "ADMIN")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/cliente/**").hasAnyRole("CLIENTE", "ADMIN")

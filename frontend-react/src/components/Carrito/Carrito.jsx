@@ -7,10 +7,9 @@ import { useCart } from '../../context/CartContext'
 
 const soles = (monto) => `S/ ${monto.toFixed(2)}`
 
-// Panel lateral del carrito. La confirmación del pedido y el pago en línea
-// corresponden a HU-08 y HU-09; mientras tanto se informa al cliente con claridad.
-function Carrito({ onLogin }) {
-  const { isAuthenticated } = useAuth()
+// Panel lateral del carrito. "Confirmar pedido" abre el checkout (sede de recojo + pago simulado).
+function Carrito({ onLogin, onCheckout }) {
+  const { isAuthenticated, rol } = useAuth()
   const { items, total, cantidadTotal, abierto, cerrar, cambiarCantidad, quitar, vaciar } = useCart()
   const [aviso, setAviso] = useState('')
 
@@ -20,10 +19,12 @@ function Carrito({ onLogin }) {
       onLogin()
       return
     }
-    setAviso(
-      'Tu carrito quedó guardado. La confirmación del pedido y el pago en línea estarán disponibles muy pronto; ' +
-      'si tienes una consulta sobre tu pedido, escríbenos desde el Centro de ayuda.'
-    )
+    if (rol === 'STAFF') {
+      setAviso('Las cuentas del personal no realizan compras. Ingresa con una cuenta de cliente para pedir.')
+      return
+    }
+    cerrar()
+    onCheckout()
   }
 
   const alCerrar = () => {
