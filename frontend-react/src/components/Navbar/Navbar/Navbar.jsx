@@ -1,18 +1,46 @@
 import {
   Container,
+  Dropdown,
   Nav,
   Navbar as BootstrapNavbar
 } from 'react-bootstrap'
+import { Link } from 'react-router-dom'
 
 import {
   LuSearch,
   LuUserRound,
-  LuShoppingBag
+  LuShoppingBag,
+  LuLayoutDashboard,
+  LuLifeBuoy,
+  LuLogOut
 } from 'react-icons/lu'
 
 import logo from '../../../assets/images/logo.webp'
+import { useAuth } from '../../../context/AuthContext'
+import { useCart } from '../../../context/CartContext'
+
+const NOMBRE_ROL = {
+  ADMIN: 'Administrador',
+  STAFF: 'Personal de tienda',
+  CLIENTE: 'Cliente'
+}
+
+// Primer nombre para el saludo; si el backend no envió el nombre, se usa el correo
+function nombreCorto(user) {
+  const nombre = (user?.nombre || '').trim()
+  if (nombre) return nombre.split(/\s+/)[0]
+  return (user?.email || 'Mi cuenta').split('@')[0]
+}
+
+function irABuscador() {
+  document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })
+  setTimeout(() => document.getElementById('buscar-producto')?.focus(), 400)
+}
 
 function Navbar({ onOpenAuth }) {
+  const { isAuthenticated, user, rol, logout } = useAuth()
+  const { cantidadTotal, abrir } = useCart()
+
   return (
     <BootstrapNavbar
       expand="lg"
@@ -52,54 +80,13 @@ function Navbar({ onOpenAuth }) {
 
           {/* ================= MENÚ ================= */}
           <Nav className="navbar-menu mx-auto">
-
-            <Nav.Link
-              href="#inicio"
-              className="navbar-link active"
-            >
-              Inicio
-            </Nav.Link>
-
-            <Nav.Link
-              href="#catalogo"
-              className="navbar-link"
-            >
-              Menú
-            </Nav.Link>
-
-            <Nav.Link
-              href="#promociones"
-              className="navbar-link"
-            >
-              Promociones
-            </Nav.Link>
-
-            <Nav.Link
-              href="#nosotros"
-              className="navbar-link"
-            >
-              Nosotros
-            </Nav.Link>
-
-            <Nav.Link
-              href="#contacto"
-              className="navbar-link"
-            >
-              Contacto
-            </Nav.Link>
-            <Nav.Link
-              href="#ayuda"
-              className="navbar-link"
-            >
-              Ayuda
-            </Nav.Link>
-            <Nav.Link
-              href="#soporte"
-              className="navbar-link"
-            >
-              Soporte
-            </Nav.Link>
-
+            <Nav.Link href="#inicio" className="navbar-link">Inicio</Nav.Link>
+            <Nav.Link href="#catalogo" className="navbar-link">Menú</Nav.Link>
+            <Nav.Link href="#promociones" className="navbar-link">Promociones</Nav.Link>
+            <Nav.Link href="#nosotros" className="navbar-link">Nosotros</Nav.Link>
+            <Nav.Link href="#contacto" className="navbar-link">Contacto</Nav.Link>
+            <Nav.Link href="#ayuda" className="navbar-link">Ayuda</Nav.Link>
+            <Nav.Link href="#soporte" className="navbar-link">Soporte</Nav.Link>
           </Nav>
 
           {/* ================= ACCIONES ================= */}
@@ -108,33 +95,76 @@ function Navbar({ onOpenAuth }) {
             <button
               type="button"
               className="navbar-icon-button"
-              aria-label="Buscar"
+              aria-label="Buscar en la carta"
+              onClick={irABuscador}
             >
               <LuSearch />
             </button>
 
-            <button
-              type="button"
-              className="navbar-login-button"
-              onClick={onOpenAuth}
-            >
-              <LuUserRound className="navbar-user-icon" />
+            {isAuthenticated ? (
+              <Dropdown align="end">
+                <Dropdown.Toggle
+                  as="button"
+                  type="button"
+                  className="navbar-login-button navbar-user-toggle"
+                  id="menu-usuario"
+                >
+                  <LuUserRound className="navbar-user-icon" />
+                  <span>Hola, {nombreCorto(user)}</span>
+                </Dropdown.Toggle>
 
-              <span>
-                Ingresar
-              </span>
-            </button>
+                <Dropdown.Menu className="navbar-user-menu">
+                  <Dropdown.Header>
+                    <strong>{user?.nombre || nombreCorto(user)}</strong>
+                    <small>{user?.email}</small>
+                    {NOMBRE_ROL[rol] && (
+                      <span className="navbar-user-rol">{NOMBRE_ROL[rol]}</span>
+                    )}
+                  </Dropdown.Header>
+
+                  <Dropdown.Divider />
+
+                  {rol === 'ADMIN' && (
+                    <Dropdown.Item as={Link} to="/admin">
+                      <LuLayoutDashboard /> Panel de administración
+                    </Dropdown.Item>
+                  )}
+
+                  <Dropdown.Item href="#ayuda">
+                    <LuLifeBuoy /> {rol === 'CLIENTE' ? 'Mis solicitudes' : 'Bandeja de solicitudes'}
+                  </Dropdown.Item>
+
+                  <Dropdown.Divider />
+
+                  <Dropdown.Item as="button" type="button" onClick={logout}>
+                    <LuLogOut /> Cerrar sesión
+                  </Dropdown.Item>
+                </Dropdown.Menu>
+              </Dropdown>
+            ) : (
+              <button
+                type="button"
+                className="navbar-login-button"
+                onClick={onOpenAuth}
+              >
+                <LuUserRound className="navbar-user-icon" />
+                <span>Ingresar</span>
+              </button>
+            )}
 
             <button
               type="button"
               className="navbar-cart-button"
-              aria-label="Carrito"
+              aria-label={`Carrito: ${cantidadTotal} producto(s)`}
+              onClick={abrir}
             >
               <LuShoppingBag />
 
-              <span className="navbar-cart-count">
-                2
-              </span>
+              {cantidadTotal > 0 && (
+                <span className="navbar-cart-count">
+                  {cantidadTotal}
+                </span>
+              )}
             </button>
 
           </div>
