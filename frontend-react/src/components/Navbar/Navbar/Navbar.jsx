@@ -87,6 +87,11 @@ function Navbar({ onOpenAuth }) {
             <Nav.Link href="#contacto" className="navbar-link">Contacto</Nav.Link>
             <Nav.Link href="#ayuda" className="navbar-link">Ayuda</Nav.Link>
             <Nav.Link href="#soporte" className="navbar-link">Soporte</Nav.Link>
+            {rol === 'ADMIN' && (
+              <Nav.Link as={Link} to="/admin" className="navbar-link navbar-link-admin">
+                <LuLayoutDashboard /> Panel
+              </Nav.Link>
+            )}
           </Nav>
 
           {/* ================= ACCIONES ================= */}
@@ -161,7 +166,7 @@ function Navbar({ onOpenAuth }) {
               <LuShoppingBag />
 
               {cantidadTotal > 0 && (
-                <span className="navbar-cart-count">
+                <span key={cantidadTotal} className="navbar-cart-count">
                   {cantidadTotal}
                 </span>
               )}
