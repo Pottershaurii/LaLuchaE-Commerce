@@ -50,4 +50,14 @@ public class EmailService {
                         + recipientEmail
         );
     }
+
+    /** Aviso de texto simple (estado de pedidos). */
+    public void enviarAviso(String destinatario, String asunto, String cuerpo) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(senderEmail);
+        message.setTo(destinatario);
+        message.setSubject(asunto);
+        message.setText(cuerpo);
+        mailSender.send(message);
+    }
 }
