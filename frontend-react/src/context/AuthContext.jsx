@@ -2,33 +2,57 @@ import { createContext, useContext, useState } from 'react'
 import {
   loginUser,
   logoutUser,
+  getCurrentUser,
   isAuthenticated as checkIsAuthenticated
 } from '../services/authService'
 
 const AuthContext = createContext(null)
 
+// El rol llega como "ROLE_ADMIN" o "ADMIN" según la versión del backend;
+// se normaliza para que el resto de la tienda compare siempre lo mismo.
+function normalizarRol(rol) {
+  return (rol || '').replace(/^ROLE_/, '')
+}
+
+// Si hay un token vigente pero no se guardaron los datos del usuario,
+// se reconstruyen desde el propio token para no perder la sesión.
+function usuarioDesdeToken() {
+  try {
+    const base64 = localStorage.getItem('token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const payload = JSON.parse(atob(base64))
+    return { email: payload.sub || '', nombre: payload.nombre || '', rol: payload.rol || payload.role || '' }
+  } catch {
+    return { email: '', nombre: '', rol: '' }
+  }
+}
+
+function sesionInicial() {
+  if (!checkIsAuthenticated()) return null
+  return getCurrentUser() || usuarioDesdeToken()
+}
+
 export function AuthProvider({ children }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    checkIsAuthenticated()
-  )
+  const [user, setUser] = useState(sesionInicial)
 
   const login = async (correo, password) => {
     const data = await loginUser(correo, password)
 
-    setIsAuthenticated(true)
+    setUser(data.user)
 
     return data
   }
 
   const logout = () => {
     logoutUser()
-    setIsAuthenticated(false)
+    setUser(null)
   }
 
   return (
     <AuthContext.Provider
       value={{
-        isAuthenticated,
+        isAuthenticated: user !== null,
+        user,
+        rol: normalizarRol(user?.rol),
         login,
         logout
       }}
