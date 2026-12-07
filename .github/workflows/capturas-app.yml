@@ -101,7 +101,7 @@ jobs:
       - name: Build de la tienda y servidor de produccion (server.mjs)
         working-directory: frontend-react
         env:
-          VITE_API_URL: http://localhost:8080/api
+          VITE_API_URL: http://localhost:8080
         run: |
           npm install --no-audit --no-fund
           npm run build

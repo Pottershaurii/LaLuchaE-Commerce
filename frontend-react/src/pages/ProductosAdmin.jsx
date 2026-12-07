@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-// Misma base que services/api.js: VITE_API_URL ya incluye /api (ver .env.example)
-const API = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api').replace(/\/$/, '')
+// Misma base que services/api.js: VITE_API_URL es solo el host; cada ruta agrega /api (ver .env.example)
+const API = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '')
 
 const inputStyle = {
   padding: '0.6rem 0.75rem', border: '1px solid #ddd', borderRadius: '6px', fontSize: '0.95rem'
@@ -33,8 +33,8 @@ function ProductosAdmin() {
 
   const cargar = () => {
     Promise.all([
-      fetch(`${API}/productos`).then(r => r.json()),
-      fetch(`${API}/categorias`).then(r => r.json())
+      fetch(`${API}/api/productos`).then(r => r.json()),
+      fetch(`${API}/api/categorias`).then(r => r.json())
     ]).then(([prods, cats]) => {
       setProductos(Array.isArray(prods) ? prods : [])
       setCategorias(Array.isArray(cats) ? cats : [])
@@ -50,8 +50,8 @@ function ProductosAdmin() {
   const guardar = async (e) => {
     e.preventDefault()
     const url = editando
-      ? `${API}/productos/${editando}`
-      : `${API}/productos`
+      ? `${API}/api/productos/${editando}`
+      : `${API}/api/productos`
     const method = editando ? 'PUT' : 'POST'
     const res = await fetch(url, {
       method,
@@ -71,7 +71,7 @@ function ProductosAdmin() {
 
   const desactivar = async (id) => {
     if (!confirm('¿Desactivar este producto?')) return
-    const res = await fetch(`${API}/productos/${id}`, {
+    const res = await fetch(`${API}/api/productos/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` }
     })
