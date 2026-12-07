@@ -2,48 +2,61 @@ import { useEffect, useState } from 'react'
 
 const API = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '')
 
-// Imagen de respaldo para los productos que aún no tienen foto en la base (imagen_url vacío).
-// Si el administrador carga una foto desde el panel, esa foto tiene prioridad.
-const IMAGEN_POR_SKU = {
-  'SA-SAN-08': '/img/lechon.webp',
-  'SA-SAN-07': '/img/productos/sanguche-queso.svg',
-  'SNGUCHED7711': '/img/productos/sanguche-jamon.svg',
-  'SNGUCHED5260': '/img/productos/sanguche-lomo.svg',
-  'SG-POL-01': '/img/productos/sanguche-pollo.svg',
-  'SG-BUT-01': '/img/productos/sanguche-butifarra.svg',
-  'SG-VEG-01': '/img/productos/sanguche-veggie.svg',
-  'CB-VEG-01': '/img/productos/combo-veggie.svg',
-  'CB-BUT-01': '/img/productos/combo-butifarra.svg',
-  'BB-LIM-01': '/img/productos/limonada.svg',
-  'BB-MAR-01': '/img/productos/maracuya.svg',
-  'BB-CHI-01': '/img/productos/chicha.svg',
-  'BB-JUG-01': '/img/productos/jugo.svg',
-  'BB-GAS-01': '/img/productos/gaseosa.svg',
-  'BB-AGU-01': '/img/productos/agua.svg',
-  'BB-CAF-01': '/img/productos/cafe.svg',
-  'EX-PAP-01': '/img/productos/papas-huayro.svg',
-  'EX-CAM-01': '/img/productos/camote.svg',
-  'EX-YUC-01': '/img/productos/yuca.svg',
-  'EX-SAL-01': '/img/productos/salsas.svg',
-  'EX-SAR-01': '/img/productos/sarza.svg',
-  'PS-PIC-01': '/img/productos/picarones.svg',
-  'PS-ARR-01': '/img/productos/arroz-con-leche.svg',
-  'PS-MAZ-01': '/img/productos/mazamorra.svg',
-  'PS-SUS-01': '/img/productos/suspiro.svg',
-  'PS-ALF-01': '/img/productos/alfajores.svg'
+// Fotos de la carta en WebP (800x600), guardadas en public/img/productos.
+// Créditos y licencia en public/img/productos/CREDITOS.md
+const FOTO = (nombre) => `/img/productos/${nombre}.webp`
+
+const FOTO_POR_SKU = {
+  'SA-SAN-08': FOTO('sanguche-lechon'),
+  'SG-PAV-01': FOTO('sanguche-pavo'),
+  'SG-ASA-01': FOTO('sanguche-asado'),
+  'SA-SAN-07': FOTO('sanguche-queso'),
+  'SNGUCHED7711': FOTO('sanguche-jamon'),
+  'SNGUCHED5260': FOTO('sanguche-lomo'),
+  'SG-POL-01': FOTO('sanguche-pollo'),
+  'SG-BUT-01': FOTO('sanguche-butifarra'),
+  'SG-VEG-01': FOTO('sanguche-veggie'),
+  'CB-CHI-01': FOTO('combo-chicharron'),
+  'CB-LEC-01': FOTO('combo-lechon'),
+  'CB-PAV-01': FOTO('combo-pavo'),
+  'CB-DUO-01': FOTO('combo-duo'),
+  'CB-FAM-01': FOTO('combo-familiar'),
+  'CB-VEG-01': FOTO('combo-veggie'),
+  'CB-BUT-01': FOTO('combo-butifarra'),
+  'BB-LIM-01': FOTO('limonada'),
+  'BB-MAR-01': FOTO('maracuya'),
+  'BB-CHI-01': FOTO('chicha'),
+  'BB-JUG-01': FOTO('jugo'),
+  'BB-GAS-01': FOTO('gaseosa'),
+  'BB-AGU-01': FOTO('agua'),
+  'BB-CAF-01': FOTO('cafe'),
+  'EX-PAP-01': FOTO('papas-huayro'),
+  'EX-CAM-01': FOTO('camote'),
+  'EX-YUC-01': FOTO('yuca'),
+  'EX-SAL-01': FOTO('salsas'),
+  'EX-SAR-01': FOTO('sarza'),
+  'PS-PIC-01': FOTO('picarones'),
+  'PS-ARR-01': FOTO('arroz-con-leche'),
+  'PS-MAZ-01': FOTO('mazamorra'),
+  'PS-SUS-01': FOTO('suspiro'),
+  'PS-ALF-01': FOTO('alfajores')
 }
 
-// Para productos nuevos sin foto ni ilustración propia, una imagen de su categoría
-const IMAGEN_POR_CATEGORIA = {
-  SANGUCHES: '/img/productos/sanguche-pollo.svg',
-  COMBOS: '/img/productos/combo-veggie.svg',
-  BEBIDAS: '/img/productos/limonada.svg',
-  EXTRAS: '/img/productos/papas-huayro.svg',
-  POSTRES: '/img/productos/alfajores.svg'
+// Para productos nuevos sin foto propia, una foto de su categoría
+const FOTO_POR_CATEGORIA = {
+  SANGUCHES: FOTO('sanguche-pollo'),
+  COMBOS: FOTO('combo-duo'),
+  BEBIDAS: FOTO('limonada'),
+  EXTRAS: FOTO('papas-huayro'),
+  POSTRES: FOTO('alfajores')
 }
 
+// Las rutas /img/... vienen de los scripts de carga inicial; para esos productos se usa la foto
+// curada de la carta. Si el administrador registra otra URL desde el panel, esa tiene prioridad.
 function imagenDe(p) {
-  return p.imagenUrl || IMAGEN_POR_SKU[p.sku] || IMAGEN_POR_CATEGORIA[p.categoria?.codigo] || ''
+  const deCargaInicial = !p.imagenUrl || p.imagenUrl.startsWith('/img/')
+  if (!deCargaInicial) return p.imagenUrl
+  return FOTO_POR_SKU[p.sku] || p.imagenUrl || FOTO_POR_CATEGORIA[p.categoria?.codigo] || ''
 }
 
 // Convierte el producto del API al formato que usa la tienda
