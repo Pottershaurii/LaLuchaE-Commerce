@@ -395,3 +395,258 @@ button.categoria-item {
     width: 100%;
   }
 }
+
+/* =====================================================
+   LOGO: PNG con fondo transparente y un aro dorado sutil
+===================================================== */
+.lalucha-navbar .navbar-logo-img {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(217, 151, 43, 0.55);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.lalucha-navbar .lalucha-brand:hover .navbar-logo-img {
+  transform: rotate(-8deg) scale(1.06);
+  box-shadow: 0 0 0 2px var(--color-gold-light), 0 0 18px rgba(232, 176, 78, 0.45);
+}
+
+.navbar-link-admin {
+  color: var(--color-gold-light) !important;
+  font-weight: 700;
+}
+
+.navbar-link-admin svg {
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+
+/* =====================================================
+   CARRUSEL DE LA PORTADA
+===================================================== */
+.hero-slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #805714;
+  border-radius: 16px;
+  background: #0f0c09;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.hero-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.08);
+  transition: transform 6s ease-out;
+}
+
+.hero-slide.is-activa {
+  opacity: 1;
+}
+
+.hero-slide.is-activa img {
+  transform: scale(1);
+}
+
+.hero-slide figcaption {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(23, 22, 20, 0.78);
+  border: 1px solid #805714;
+  color: var(--color-gold-light);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease 0.4s, transform 0.5s ease 0.4s;
+}
+
+.hero-slide.is-activa figcaption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-arrow {
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease !important;
+}
+
+.hero-arrow:hover,
+.hero-arrow:focus-visible {
+  background: var(--color-gold) !important;
+  color: var(--color-primary) !important;
+}
+
+button.hero-dot {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.35s ease, background 0.35s ease;
+}
+
+/* =====================================================
+   ANIMACIONES AL PASAR EL MOUSE
+===================================================== */
+
+/* Tarjetas de la carta: se elevan, la foto se acerca y aparece un borde dorado */
+.product-card {
+  overflow: hidden;
+  border: 1px solid transparent;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.product-card .product-card-img {
+  transition: transform 0.5s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(217, 151, 43, 0.6);
+  box-shadow: 0 16px 32px rgba(23, 22, 20, 0.18);
+}
+
+.product-card:hover .product-card-img {
+  transform: scale(1.06);
+}
+
+.btn.btn-lalucha {
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn.btn-lalucha:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(217, 151, 43, 0.35);
+}
+
+.btn.btn-lalucha:active {
+  transform: scale(0.96);
+}
+
+/* Íconos de categorías */
+button.categoria-item {
+  transition: transform 0.25s ease;
+}
+
+button.categoria-item:hover {
+  transform: translateY(-4px);
+}
+
+button.categoria-item .categoria-icon svg {
+  transition: transform 0.3s ease;
+}
+
+button.categoria-item:hover .categoria-icon svg {
+  transform: scale(1.15) rotate(-6deg);
+}
+
+/* Enlaces del menú superior: subrayado dorado que crece desde el centro */
+.lalucha-navbar .navbar-link {
+  position: relative;
+}
+
+.lalucha-navbar .navbar-link:not(.active)::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 0;
+  height: 2px;
+  background: var(--color-gold);
+  transition: width 0.25s ease, left 0.25s ease;
+}
+
+.lalucha-navbar .navbar-link:not(.active):hover::before {
+  left: 20%;
+  width: 60%;
+}
+
+/* Botones del carrito y de la cuenta */
+.navbar-cart-button,
+.navbar-icon-button,
+.navbar-login-button {
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.navbar-cart-button:hover,
+.navbar-icon-button:hover {
+  transform: scale(1.1);
+}
+
+.navbar-cart-count {
+  animation: contador-pop 0.35s ease;
+}
+
+@keyframes contador-pop {
+  0% { transform: scale(0.4); }
+  70% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* Tarjetas de Nosotros y Contacto */
+.nosotros-pilar,
+.contacto-tarjeta {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.nosotros-pilar:hover,
+.contacto-tarjeta:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.18);
+}
+
+/* =====================================================
+   SECCIONES QUE APARECEN AL DESPLAZARSE
+===================================================== */
+.aparecer {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.aparecer.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Aviso de sesión vencida */
+.aviso-sesion {
+  z-index: 2000;
+}
+
+.aviso-sesion-ingresar {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #8f2d12;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Quien prefiere menos movimiento no ve animaciones */
+@media (prefers-reduced-motion: reduce) {
+  .aparecer,
+  .hero-slide,
+  .hero-slide img,
+  .hero-slide figcaption,
+  .product-card,
+  .product-card .product-card-img,
+  .navbar-cart-count {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
